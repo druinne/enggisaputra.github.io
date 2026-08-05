@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enggi Saputra — Infrastructure &amp; Database Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0d10;
+    --panel: #10151a;
+    --panel-2: #141b21;
+    --line: #212a31;
+    --line-soft: #1a2228;
+    --text: #e6ecef;
+    --muted: #8494a0;
+    --dim: #56646e;
+    --green: #34d399;
+    --green-dim: #1f6f52;
+    --amber: #e8a94a;
+    --cyan: #5ab0ff;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity:.35;
+    pointer-events:none;
+    z-index:0;
+  }
+  a{ color:inherit; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 28px; position:relative; z-index:1; }
+  ::selection{ background:var(--green); color:#04120c; }
+  :focus-visible{ outline:2px solid var(--green); outline-offset:3px; }
+
+  .mono{ font-family:var(--mono); }
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:.72rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--green);
+    display:flex; align-items:center; gap:8px;
+  }
+  .dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 0 0 rgba(52,211,153,.6);
+    animation:pulse 2.2s infinite;
+    flex:none;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(52,211,153,.55); }
+    70%{ box-shadow:0 0 0 8px rgba(52,211,153,0); }
+    100%{ box-shadow:0 0 0 0 rgba(52,211,153,0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .dot{ animation:none; }
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+
+  /* NAV */
+  header.nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(10,13,16,.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    height:60px;
+  }
+  .brand{ font-family:var(--mono); font-weight:700; font-size:.95rem; letter-spacing:.02em; }
+  .brand span{ color:var(--green); }
+  nav ul{ list-style:none; display:flex; gap:26px; }
+  nav a{
+    font-family:var(--mono); font-size:.78rem; color:var(--muted);
+    text-decoration:none; letter-spacing:.02em;
+    transition:color .15s ease;
+  }
+  nav a:hover{ color:var(--text); }
+  nav a::before{ content:"./"; color:var(--dim); }
+  .nav-toggle{ display:none; }
+
+  /* HERO */
+  .hero{ padding:88px 0 64px; border-bottom:1px solid var(--line); }
+  .hero-tag{ margin-bottom:22px; }
+  .hero h1{
+    font-family:var(--mono);
+    font-weight:800;
+    font-size:clamp(2.1rem, 6vw, 3.6rem);
+    letter-spacing:-.01em;
+    line-height:1.05;
+    text-transform:uppercase;
+  }
+  .hero h1 .accent{ color:var(--green); }
+  .hero-role{
+    margin-top:14px;
+    font-size:clamp(1.05rem, 2.4vw, 1.3rem);
+    color:var(--cyan);
+    font-weight:600;
+  }
+  .hero-desc{
+    margin-top:18px;
+    max-width:640px;
+    color:var(--muted);
+    font-size:1rem;
+  }
+  .hero-desc strong{ color:var(--text); font-weight:600; }
+
+  .hero-cta{ display:flex; gap:14px; margin-top:32px; flex-wrap:wrap; }
+  .btn{
+    font-family:var(--mono); font-size:.82rem; letter-spacing:.02em;
+    padding:12px 20px; border-radius:3px;
+    text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    border:1px solid var(--line);
+    transition:border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .btn-primary{ background:var(--green); color:#04120c; border-color:var(--green); font-weight:700; }
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 6px 18px rgba(52,211,153,.18); }
+  .btn-ghost{ color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--muted); background:var(--panel); }
+
+  /* STAT STRIP */
+  .stat-strip{
+    margin-top:52px;
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    background:var(--panel);
+  }
+  .stat{
+    padding:20px 18px;
+    border-right:1px solid var(--line);
+  }
+  .stat:last-child{ border-right:none; }
+  .stat-num{ font-family:var(--mono); font-size:1.6rem; font-weight:700; color:var(--text); }
+  .stat-num span{ color:var(--green); }
+  .stat-label{ margin-top:4px; font-size:.72rem; color:var(--muted); font-family:var(--mono); letter-spacing:.03em; text-transform:uppercase; }
+
+  /* SECTION SHELL */
+  section{ padding:72px 0; border-bottom:1px solid var(--line); }
+  .sec-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:40px; }
+  .sec-num{ font-family:var(--mono); color:var(--dim); font-size:.85rem; }
+  .sec-title{
+    font-family:var(--mono); font-weight:700; font-size:1.5rem;
+    text-transform:uppercase; letter-spacing:.01em;
+  }
+  .sec-title .g{ color:var(--green); }
+  .sec-line{ flex:1; height:1px; background:var(--line); }
+  .sec-sub{ color:var(--muted); font-size:.92rem; margin:-24px 0 36px; max-width:560px; }
+
+  /* SKILLS / SPEC SHEET */
+  .spec-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .spec-card{ background:var(--panel); padding:24px 26px; }
+  .spec-card h3{
+    font-family:var(--mono); font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--amber); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  }
+  .spec-card h3::before{ content:"▸"; color:var(--dim); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{
+    font-family:var(--mono); font-size:.76rem; color:var(--text);
+    background:var(--panel-2); border:1px solid var(--line); border-radius:3px;
+    padding:5px 10px;
+  }
+
+  /* PROJECT LOG */
+  .log{ display:flex; flex-direction:column; gap:0; }
+  .log-row{
+    display:grid;
+    grid-template-columns:150px 1fr 110px;
+    gap:22px;
+    padding:24px 0;
+    border-top:1px solid var(--line-soft);
+    align-items:start;
+  }
+  .log-row:first-child{ border-top:none; }
+  .log-time{ font-family:var(--mono); font-size:.78rem; color:var(--dim); padding-top:3px; }
+  .log-body h3{ font-size:1.02rem; font-weight:700; }
+  .log-client{ font-family:var(--mono); font-size:.72rem; color:var(--cyan); letter-spacing:.03em; margin-bottom:6px; display:block; }
+  .log-body ul{ margin-top:10px; padding-left:18px; color:var(--muted); font-size:.9rem; display:flex; flex-direction:column; gap:5px; }
+  .log-body ul li::marker{ color:var(--green); }
+  .status{
+    font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; text-transform:uppercase;
+    padding:5px 10px; border-radius:3px; text-align:center; height:fit-content; justify-self:end;
+    border:1px solid;
+  }
+  .status.active{ color:var(--green); border-color:var(--green-dim); background:rgba(52,211,153,.08); }
+  .status.done{ color:var(--muted); border-color:var(--line); background:var(--panel-2); }
+
+  @media (max-width:720px){
+    .log-row{ grid-template-columns:1fr; gap:8px; }
+    .status{ justify-self:start; }
+  }
+
+  /* CRED ROW: education + cert */
+  .cred-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .cred-card{ background:var(--panel); padding:26px; }
+  .cred-card .eyebrow{ margin-bottom:14px; }
+  .cred-card h3{ font-size:1.05rem; font-weight:700; }
+  .cred-card p{ color:var(--muted); font-size:.88rem; margin-top:6px; }
+  .cred-date{ font-family:var(--mono); font-size:.75rem; color:var(--dim); margin-top:14px; }
+
+  @media (max-width:720px){ .cred-grid, .spec-grid{ grid-template-columns:1fr; } .stat-strip{ grid-template-columns:1fr 1fr; } .stat:nth-child(2){ border-right:none;} }
+
+  /* CONTACT / FOOTER */
+  .contact{ border-bottom:none; padding-bottom:0; }
+  .terminal{
+    border:1px solid var(--line); border-radius:8px; background:var(--panel);
+    overflow:hidden;
+  }
+  .terminal-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel-2);
+  }
+  .terminal-bar span{ width:10px; height:10px; border-radius:50%; background:var(--line); }
+  .terminal-bar b{ margin-left:6px; font-family:var(--mono); font-size:.72rem; color:var(--muted); font-weight:400; }
+  .terminal-body{ padding:28px 26px; font-family:var(--mono); font-size:.92rem; }
+  .terminal-body .l{ margin-bottom:10px; color:var(--muted); }
+  .terminal-body .prompt{ color:var(--green); }
+  .terminal-body .link{ color:var(--cyan); text-decoration:none; border-bottom:1px dashed rgba(90,176,255,.4); }
+  .terminal-body .link:hover{ border-bottom-style:solid; }
+  .cursor{ display:inline-block; width:8px; height:16px; background:var(--green); vertical-align:middle; animation:blink 1.1s steps(1) infinite; margin-left:4px; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  footer{ padding:34px 0 48px; text-align:center; }
+  footer p{ font-family:var(--mono); font-size:.72rem; color:var(--dim); }
+
+  .reveal{ opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+
+  @media (max-width:640px){
+    nav ul{ display:none; }
+    .stat-strip{ grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">ES<span>@</span>infra<span>:~$</span></div>
+    <nav>
+      <ul>
+        <li><a href="#skills">specs</a></li>
+        <li><a href="#log">log</a></li>
+        <li><a href="#credentials">credentials</a></li>
+        <li><a href="#contact">contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow hero-tag"><span class="dot"></span> STATUS: OPERATIONAL — OPEN TO NEW ENGAGEMENTS</div>
+      <h1>ENGGI SAPUTRA<br><span class="accent">// infrastructure engineer</span></h1>
+      <div class="hero-role">Senior Infrastructure &amp; Database Engineer — Outsystems · Oracle · Weblogic</div>
+      <p class="hero-desc">
+        I keep production environments upright for banks, insurers, and finance platforms —
+        <strong>health checks, recovery, migrations, and upgrades</strong> across Oracle, Weblogic, Outsystems,
+        and Tomcat stacks. Based in Indonesia, working across banking and enterprise clients since 2021.
+      </p>
+      <div class="hero-cta">
+        <a href="#log" class="btn btn-primary">View deployment log →</a>
+        <a href="mailto:rput7388@gmail.com" class="btn btn-ghost">rput7388@gmail.com</a>
+      </div>
+
+      <div class="stat-strip reveal" id="statStrip">
+        <div class="stat"><div class="stat-num"><span>5+</span>yrs</div><div class="stat-label">Active in production</div></div>
+        <div class="stat"><div class="stat-num"><span>9</span></div><div class="stat-label">Client environments</div></div>
+        <div class="stat"><div class="stat-num"><span>4</span></div><div class="stat-label">Environments live now</div></div>
+        <div class="stat"><div class="stat-num"><span>3</span></div><div class="stat-label">DB / app-server stacks</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">System <span class="g">Specification</span></h2>
+        <div class="sec-line"></div>
+      </div>
+
+      <div class="spec-grid reveal">
+        <div class="spec-card">
+          <h3>Operating Systems</h3>
+          <div class="chips"><span class="chip">Windows</span><span class="chip">Linux</span></div>
+        </div>
+        <div class="spec-card">
+          <h3>Database</h3>
+          <div class="chips">
+            <span class="chip">Oracle 11g</span><span class="chip">Oracle 12c</span><span class="chip">Oracle 19c</span>
+            <span class="chip">MySQL</span><span class="chip">MariaDB</span><span class="chip">PostgreSQL</span>
+            <span class="chip">SingleStore</span><span class="chip">SQL Server</span>
+          </div>
+        </div>
+        <div class="spec-card">
+          <h3>Application Server</h3>
+          <div class="chips">
+            <span class="chip">OAS 10g</span><span class="chip">Weblogic 12c</span><span class="chip">Weblogic 14c</span>
+            <span class="chip">IIS</span><span class="chip">Tomcat</span><span class="chip">Liferay</span><span class="chip">Callisto</span>
+          </div>
+        </div>
+        <div class="spec-card">
+          <h3>Tools</h3>
+          <div class="chips">
+            <span class="chip">SSMS</span><span class="chip">TOAD for Oracle</span><span class="chip">Outsystems</span>
+            <span class="chip">VMware ESXi</span><span class="chip">Weblogic Remote Console</span><span class="chip">Fortigate</span>
+            <span class="chip">DBeaver</span><span class="chip">Oracle Data Guard</span><span class="chip">Nmap</span>
+            <span class="chip">Burp Suite</span><span class="chip">WinSCP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="log">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">Deployment <span class="g">Log</span></h2>
+        <div class="sec-line"></div>
+      </div>
+      <p class="sec-sub reveal">Infrastructure &amp; database engagements, most recent first. Status reflects current involvement.</p>
+
+      <div class="log reveal">
+
+        <div class="log-row">
+          <div class="log-time">NOV 2024 —<br>CURRENT</div>
+          <div class="log-body">
+            <span class="log-client">PT. BANK SMBC INDONESIA</span>
+            <h3>JFAST Upgrade</h3>
+            <ul>
+              <li>Upgraded OS and reinstalled Weblogic for UAT &amp; Production environments</li>
+              <li>Migrated database environment from Exadata to ExaCC</li>
+            </ul>
+          </div>
+          <div class="status active">Active</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">2024 —<br>CURRENT</div>
+          <div class="log-body">
+            <span class="log-client">PT. SINOBISNIS MITRA LESTARI</span>
+            <h3>Genexus Apps Support</h3>
+            <ul>
+              <li>Conducted environment health checks</li>
+              <li>Resolved issues on the Tomcat application</li>
+            </ul>
+          </div>
+          <div class="status active">Active</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">MAY 2024</div>
+          <div class="log-body">
+            <span class="log-client">PT. KREASI INOVASI PROSANA</span>
+            <h3>Migration — Callisto Environment to KIP Local</h3>
+            <ul>
+              <li>Installed and set up environment for Callisto prerequisites</li>
+            </ul>
+          </div>
+          <div class="status done">Complete</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">2023 —<br>CURRENT</div>
+          <div class="log-body">
+            <span class="log-client">PT. KOPERASI NUSA RAYA CIPTA</span>
+            <h3>FAST Support — Infrastructure &amp; Database</h3>
+            <ul>
+              <li>Conducted environmental health checks</li>
+              <li>Repaired issues on the FAST application</li>
+              <li>Managed the FAST database</li>
+            </ul>
+          </div>
+          <div class="status active">Active</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">SEP 2023 —<br>CURRENT</div>
+          <div class="log-body">
+            <span class="log-client">PT. RADANA BHASKARA FINANCE TBK.</span>
+            <h3>JFAST Monitoring</h3>
+            <ul>
+              <li>Preventive monitoring of JFAST database &amp; application production environment</li>
+              <li>Migrated JFAST environment</li>
+              <li>Corrective maintenance on JFAST environment</li>
+            </ul>
+          </div>
+          <div class="status active">Active</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">SEP 2023 —<br>FEB 2025</div>
+          <div class="log-body">
+            <span class="log-client">PT. BANK SYARIAH INDONESIA TBK.</span>
+            <h3>Outsystems Infrastructure</h3>
+            <ul>
+              <li>Led system recovery of the environment</li>
+              <li>Installed and set up new Outsystems environment for UAT &amp; Production</li>
+            </ul>
+          </div>
+          <div class="status done">Complete</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">2022</div>
+          <div class="log-body">
+            <span class="log-client">ORACLE WEB APPLICATION — JFAST</span>
+            <h3>Production Environment Management</h3>
+            <ul>
+              <li>Managed and monitored the production environment</li>
+              <li>Installed ORDS in the production environment</li>
+            </ul>
+          </div>
+          <div class="status done">Complete</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">2022</div>
+          <div class="log-body">
+            <span class="log-client">PT. ASURANSI CIGNA</span>
+            <h3>Migration — Outsystems Environment to CHUBB</h3>
+            <ul>
+              <li>Migrated all Outsystems environments</li>
+            </ul>
+          </div>
+          <div class="status done">Complete</div>
+        </div>
+
+        <div class="log-row">
+          <div class="log-time">SEP 2021 —<br>OCT 2022</div>
+          <div class="log-body">
+            <span class="log-client">PT. PERMODALAN NASIONAL MADANI</span>
+            <h3>Monitoring Environment — Outsystems</h3>
+            <ul>
+              <li>Performed health checks on the Outsystems environment</li>
+            </ul>
+          </div>
+          <div class="status done">Complete</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="credentials">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">Credentials</h2>
+        <div class="sec-line"></div>
+      </div>
+
+      <div class="cred-grid reveal">
+        <div class="cred-card">
+          <div class="eyebrow" style="color:var(--amber)">education</div>
+          <h3>Diploma, Pengelolaan Sistem dan Jaringan</h3>
+          <p>Pesantren Teknologi Informasi dan Komunikasi (PeTIK)</p>
+          <div class="cred-date">2021 — 2022</div>
+        </div>
+        <div class="cred-card">
+          <div class="eyebrow" style="color:var(--amber)">certification</div>
+          <h3>Junior Network Administrator</h3>
+          <p>BNSP — Badan Nasional Sertifikasi Profesi</p>
+          <div class="cred-date">Issued July 19, 2022</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title">Get in <span class="g">touch</span></h2>
+        <div class="sec-line"></div>
+      </div>
+
+      <div class="terminal reveal">
+        <div class="terminal-bar">
+          <span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span>
+          <b>contact.sh</b>
+        </div>
+        <div class="terminal-body">
+          <div class="l"><span class="prompt">$</span> whoami</div>
+          <div class="l">enggi_saputra — infrastructure &amp; database engineer</div>
+          <div class="l"><span class="prompt">$</span> cat contact.txt</div>
+          <div class="l">email: <a class="link" href="mailto:rput7388@gmail.com">rput7388@gmail.com</a></div>
+          <div class="l"><span class="prompt">$</span> ping availability</div>
+          <div class="l">open to new infrastructure &amp; database engagements<span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>ENGGI SAPUTRA — INFRASTRUCTURE &amp; DATABASE ENGINEER · BUILT FROM PRODUCTION EXPERIENCE, NOT A TEMPLATE</p>
+  </div>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold:.12 });
+    els.forEach(el=>io.observe(el));
+  } else {
+    els.forEach(el=>el.classList.add('in'));
+  }
+</script>
+
+</body>
+</html>
